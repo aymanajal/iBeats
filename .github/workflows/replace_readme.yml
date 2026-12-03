@@ -1,5 +1,8 @@
 name: Replace README AND GENERATE SVG
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
     inputs:
@@ -12,8 +15,8 @@ on:
 
 env:
   # change env here
-  GITHUB_NAME: yihong0618
-  GITHUB_EMAIL: zouzou0208@gmail.com
+  GITHUB_NAME: Yimin Wang
+  GITHUB_EMAIL: 119934482+aymanajal@users.noreply.github.com
 
 jobs:
   sync:
@@ -33,8 +36,11 @@ jobs:
           pip install -r requirements.txt
 
       - name: Replace README AND generate SVG
+        env:
+          TIME_LIST: ${{ inputs.time }}
+          VALUE_LIST: ${{ inputs.value }}
         run: |
-          python main.py $'${{ github.event.inputs.time }}' $'${{ github.event.inputs.value }}'
+          python main.py "$TIME_LIST" "$VALUE_LIST"
 
       - name: Push README
         run: |
