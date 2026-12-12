@@ -10,6 +10,7 @@ GITHUB_README_COMMENTS = (
 HEART_RATE_HEAD = "| Time | Rate | \n | ---- | ---- | \n"
 HEART_RATE_STAT_TEMPLATE = "| {time} | {value} |\n"
 OUT_FOLDER = os.path.join(os.getcwd(), "files")
+HISTORY_FILE = os.path.join(OUT_FOLDER, "history.csv")
 
 
 def replace_readme_comments(file_name, comment_str, comments_name):
@@ -40,6 +41,27 @@ def make_summary_str(time_list, value_list):
     return s
 
 
+def append_history(time_list, value_list):
+    existing = []
+    if os.path.exists(HISTORY_FILE):
+        with open(HISTORY_FILE, "r", encoding="utf-8") as f:
+            existing = [line.rstrip("\n") for line in f if line.strip()]
+
+    latest_time = None
+    latest_value = None
+    if existing:
+        latest_time, latest_value = existing[-1].split(",")
+
+    history = {t: str(v) for t, v in zip(time_list, value_list)}
+    if latest_time in history:
+        time_list = time_list[time_list.index(latest_time) + 1 :]
+        value_list = [history[t] for t in time_list]
+
+    with open(HISTORY_FILE, "a", encoding="utf-8") as f:
+        for t, v in zip(time_list, value_list):
+            f.write(f"{t},{v}\n")
+
+
 def main(time_list_str, value_list_str):
     time_list = parse_ios_str_to_list(time_list_str)
     value_list = parse_ios_str_to_list(value_list_str)
@@ -47,6 +69,9 @@ def main(time_list_str, value_list_str):
 
     s = make_summary_str(time_list, value_list)
     replace_readme_comments("README.md", s, "my_heart_rate")
+
+    os.makedirs(OUT_FOLDER, exist_ok=True)
+    append_history(time_list, value_list)
 
     # generate heart rate svg and save
     h = Heart(os.path.join(OUT_FOLDER, "heart.svg"))
